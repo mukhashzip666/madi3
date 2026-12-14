@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KeyMaster</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-logo" aria-hidden="true">&lt;/&gt;</span>
+                <span class="brand-name">KeyMaster</span>
+            </div>
+
+            <div class="header-right">
+                <div class="metrics-bar" aria-live="polite">
+                    <div class="metric-item">
+                        <span class="metric-label" data-i18n="wpm">WPM</span>
+                        <span class="metric-value accent-cyan" id="metric-wpm">0</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label" data-i18n="accuracy">Точность</span>
+                        <span class="metric-value accent-green" id="metric-accuracy">100%</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label" data-i18n="time">Время</span>
+                        <span class="metric-value" id="metric-timer">00:00</span>
+                    </div>
+                </div>
+
+                <div class="menu-anchor">
+                    <button
+                        type="button"
+                        class="hamburger-btn"
+                        id="menu-toggle"
+                        aria-label="Настройки и аналитика"
+                        aria-expanded="false"
+                        aria-controls="settings-drawer"
+                    >
+                        <span class="hamburger-lines" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </span>
+                    </button>
+
+                    <aside class="settings-drawer hidden" id="settings-drawer" aria-label="Меню настроек">
+                        <div class="drawer-section">
+                            <span class="drawer-title" data-i18n="uiLanguage">Язык интерфейса</span>
+                            <div class="pill-group" id="ui-lang-toggle">
+                                <button type="button" class="pill active" data-lang="ru">Русский</button>
+                                <button type="button" class="pill" data-lang="kz">Қазақша</button>
+                            </div>
+                        </div>
+
+                        <div class="drawer-section">
+                            <span class="drawer-title" data-i18n="keyboardOs">ОС клавиатуры</span>
+                            <div class="pill-group" id="os-toggle">
+                                <button type="button" class="pill active" data-os="windows">Windows</button>
+                                <button type="button" class="pill" data-os="macos">macOS</button>
+                            </div>
+                        </div>
+
+                        <div class="drawer-section">
+                            <span class="drawer-title" data-i18n="keyboardSize">Размер</span>
+                            <div class="pill-group" id="layout-toggle">
+                                <button type="button" class="pill active" data-layout="100">100%</button>
+                                <button type="button" class="pill" data-layout="75">75%</button>
+                                <button type="button" class="pill" data-layout="60">60%</button>
+                            </div>
+                        </div>
+
+                        <div class="drawer-section">
+                            <span class="drawer-title" data-i18n="numpad">NumPad</span>
+                            <div class="pill-group" id="numpad-toggle">
+                                <button type="button" class="pill active" data-numpad="on" data-i18n="yes">Есть</button>
+                                <button type="button" class="pill" data-numpad="off" data-i18n="no">Нет</button>
+                            </div>
+                        </div>
+
+                        <div class="drawer-section drawer-weak-section">
+                            <span class="drawer-title" data-i18n="weakSymbols">Сложные символы</span>
+                            <div class="weak-list" id="weak-symbols-list">
+                                <span class="weak-empty">Пока нет</span>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </header>
+
+        <section class="lesson-bar" aria-label="Выбор трека и урока">
+            <div class="pill-group track-tabs" id="track-filter" role="tablist">
+                <button type="button" class="pill active" data-track="all" data-i18n="allTracks">Все</button>
+                <button type="button" class="pill" data-track="cpp">C++</button>
+                <button type="button" class="pill" data-track="csharp">C#</button>
+                <button type="button" class="pill" data-track="python">Python</button>
+                <button type="button" class="pill" data-track="rust">Rust</button>
+                <button type="button" class="pill" data-track="ru">Русский</button>
+                <button type="button" class="pill" data-track="kz">Қазақша</button>
+                <button type="button" class="pill" data-track="base">База</button>
+            </div>
+
+            <div class="lesson-picker">
+                <select id="lesson-select" aria-label="Выбор урока"></select>
+                <button type="button" class="reset-btn" id="btn-restart-inline" title="Сбросить урок" aria-label="Сбросить урок">↺</button>
+            </div>
+        </section>
+
+        <main class="workspace">
+            <div class="typing-stage" id="typing-stage" tabindex="0" role="textbox" aria-label="Окно набора кода">
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-bar-fill"></div>
+                </div>
+                <div class="code-display" id="code-display"></div>
+            </div>
+
+            <section class="keyboard-section" aria-label="Визуальная клавиатура">
+                <div class="keyboard-wrapper" id="keyboard-container"></div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-backdrop hidden" id="summary-modal" role="dialog" aria-modal="true" aria-labelledby="summary-heading">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="summary-pill" data-i18n="lessonComplete">Урок завершён</span>
+                <h2 id="summary-heading" data-i18n="greatJob">Отличная работа!</h2>
+                <p id="summary-lesson-name" class="summary-subtitle"></p>
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-stat">
+                    <span class="summary-stat-label" data-i18n="wpm">WPM</span>
+                    <span class="summary-stat-value accent-cyan" id="summary-wpm">0</span>
+                </div>
+                <div class="summary-stat">
+                    <span class="summary-stat-label" data-i18n="accuracy">Точность</span>
+                    <span class="summary-stat-value accent-green" id="summary-accuracy">100%</span>
+                </div>
+                <div class="summary-stat">
+                    <span class="summary-stat-label" data-i18n="time">Время</span>
+                    <span class="summary-stat-value" id="summary-time">00:00</span>
+                </div>
+                <div class="summary-stat">
+                    <span class="summary-stat-label" data-i18n="errors">Ошибки</span>
+                    <span class="summary-stat-value accent-red" id="summary-errors">0</span>
+                </div>
+            </div>
+
+            <div class="summary-weak">
+                <h3 data-i18n="weakSymbols">Сложные символы</h3>
+                <div class="weak-list" id="summary-weak-list"></div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="btn-retry" data-i18n="retry">Пройти заново</button>
+                <button type="button" class="btn-primary" id="btn-next" data-i18n="nextLesson">Следующий урок →</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
